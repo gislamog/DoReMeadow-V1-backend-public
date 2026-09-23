@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id String @id @default(uuid()) @db.Uuid
+
+  // Clerk's user id (e.g. "user_2abc..."). Clerk owns email, password,
+  // and session state; this row only holds app-specific data.
+  authSub String @unique @map("auth_sub")
+
+  coins Int @default(0)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  lessonProgress LessonProgress[]
+  favoriteSongs  FavoriteSong[]
+
+  @@map("users")
+}
+
+model LessonProgress {
+  id String @id @default(uuid()) @db.Uuid
+
+  userId String @map("user_id") @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  lessonId String @map("lesson_id")
+
+  stars     Int      @default(0)
+  completed Boolean  @default(false)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+  @@map("lesson_progress")
+}
+
+model FavoriteSong {
+  id String @id @default(uuid()) @db.Uuid
+
+  userId String @map("user_id") @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  songId String @map("song_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, songId])
+  @@index([userId])
+  @@map("favorite_songs")
+}
